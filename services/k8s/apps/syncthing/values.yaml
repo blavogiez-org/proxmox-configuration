@@ -1,16 +1,24 @@
 defaultPodOptions:
+  runtimeClassName: gvisor
   securityContext:
     runAsUser: 1000
     runAsGroup: 1000
     runAsNonRoot: true
     fsGroup: 1000
     fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
 
 controllers:
   syncthing:
     strategy: Recreate
     containers:
       main:
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
         image:
           repository: syncthing/syncthing
           tag: latest

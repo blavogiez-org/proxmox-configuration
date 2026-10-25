@@ -6,7 +6,7 @@ name: kanboard
 
 services:
   app:
-    image: kanboard/kanboard:v1.2.52
+    image: kanboard/kanboard:v1.2.56
     container_name: kanboard
     restart: always
     volumes:

@@ -1,18 +1,26 @@
 # utilisation de https://bjw-s-labs.github.io/helm-charts 
 # c'est un template de helm chart fait pour décrire n'importe quelle application.
 defaultPodOptions:
+  runtimeClassName: gvisor
   securityContext:
     runAsUser: 10000
     runAsGroup: 10000
     runAsNonRoot: true
     fsGroup: 10000
     fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
 
 controllers:
   vaultwarden:
     strategy: Recreate
     containers:
       main:
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
         image:
           repository: vaultwarden/server
           tag: latest
