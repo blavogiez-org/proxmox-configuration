@@ -15,12 +15,14 @@ Cette documentation explique comment la configuration est faite et comment diagn
 
 ## dashboard partagé
 
-Le dashboard `Monitoring` (uid `ressources-public`) est partagé via les shared dashboards de Grafana (Partager -> Partager en externe).
+Le dashboard `Monitoring` (uid `ressources-public`) est partagé via les shared dashboards de Grafana.
 Grafana exécute lui-même les requêtes des panels côté serveur, donc la route n'expose que `/public-dashboards/*`, `/api/public/*` et `/public/*` (jamais le login ni l'api admin).
 
-Pour l'instant c'est en privé (vpn) le temps de tester : `https://grafana-expose.priv.blavogiez.fr/public-dashboards/<token>`
+Pour l'instant c'est en privé (vpn) le temps de tester : `https://metrics.priv.blavogiez.fr` (redirige vers `/public-dashboards/<token>`)
 
-Le partage vit dans le volume grafana (pas dans git) : si le volume saute, faut le recréer depuis l'ui.
+Le partage est recréé par le playbook de deploy du service monitoring (appel api avec le token fixe `grafana_public_token` de `settings.yml`) : si le volume saute, le lien reste le même, pas de clic dans l'ui.
+
+Pour passer en public : renommer l'hôte en `metrics.{{ domain }}` dans `services/caddy/sites/grafana-expose.conf.j2`, enlever le `remote_ip` et le `{remote_host}` du 403 (derrière le tunnel ça afficherait l'ip interne de cloudflared).
 
 
 ## Installation Alloy

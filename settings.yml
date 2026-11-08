@@ -1,6 +1,7 @@
 domain: "blavogiez.fr"
 timezone: "Europe/Paris"
 admin_user: "admin"
+grafana_public_token: "75baf9c7bbde412d8323100fa4594e6e"
 
 proxmox:
   endpoint: "https://192.168.1.100:8006/api2/json"

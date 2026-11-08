@@ -1,4 +1,4 @@
-https://grafana-expose.priv.{{ domain }} {
+https://metrics.priv.{{ domain }} {
 
     # que les dashboards partagés (jamais le login ni l'api admin), en vpn le temps de tester
     @vpn_public {
@@ -7,6 +7,11 @@ https://grafana-expose.priv.{{ domain }} {
     }
     handle @vpn_public {
         reverse_proxy 192.168.10.14:3000
+    }
+
+    # lien court vers le dashboard partagé (token fixe dans settings.yml)
+    handle / {
+        redir * /public-dashboards/{{ grafana_public_token }}
     }
 
     # Bloqué pour tout le reste
