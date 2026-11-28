@@ -16,7 +16,7 @@ Cette documentation explique comment la configuration est faite et comment diagn
 ## dashboard partagé
 
 Le dashboard `Monitoring` (uid `ressources-public`, dossier `Infra`, en anglais) est partagé via les shared dashboards de Grafana.
-Il expose les métriques clés de l'infra : disponibilité et latence P95 Gatus, expiration TLS, uptime min, CPU/RAM/disque des nodes Kubernetes, ainsi que les courbes timeseries de logs (`Error log rate`, `Logs per second`, top 10 `Error logs by namespace`, `Active pods`).
+Il expose les métriques clés de l'infra : disponibilité et latence P95 Gatus, expiration TLS, uptime min, CPU/RAM/disque des nodes Kubernetes, ainsi que les courbes timeseries de logs (`Error log rate`, `Logs per second`, top 10 `Error logs by namespace / VM / LXC`, `Active pods`).
 Grafana exécute lui-même les requêtes des panels côté serveur, donc la route n'expose que `/public-dashboards/*`, `/api/public/*` et `/public/*` (jamais le login ni l'api admin).
 
 Pour l'instant c'est en privé (vpn) le temps de tester : `https://metrics.priv.blavogiez.fr` (redirige vers `/public-dashboards/<token>`)
@@ -24,6 +24,8 @@ Pour l'instant c'est en privé (vpn) le temps de tester : `https://metrics.priv.
 Le partage est recréé par le playbook de deploy du service monitoring (appel api avec le token fixe `grafana_public_token` de `settings.yml`) : si le volume saute, le lien reste le même, pas de clic dans l'ui.
 
 Pour passer en public : renommer l'hôte en `metrics.{{ domain }}` dans `services/caddy/sites/grafana-expose.conf.j2`, enlever le `remote_ip` et le `{remote_host}` du 403 (derrière le tunnel ça afficherait l'ip interne de cloudflared).
+
+QUand ce sera en public il ne faut exposer que des métriques "anonymes" qui n'exposent rien (aucune log, mais un nombre de logs ça va)
 
 ### notes Gatus
 

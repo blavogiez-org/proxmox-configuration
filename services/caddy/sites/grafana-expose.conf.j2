@@ -1,6 +1,6 @@
 https://metrics.priv.{{ domain }} {
 
-    # que les dashboards partagés (jamais le login ni l'api admin), en vpn le temps de tester
+    # que les dashboards partagés (jamais le login ni l'api admin), en vpn le temps de tester. Et surtout des métriques "anonymes" qui n'exposent rien (aucune log, mais un nombre de logs ça va)
     @vpn_public {
         remote_ip 10.8.0.0/24
         path /public-dashboards/* /api/public/* /public/*

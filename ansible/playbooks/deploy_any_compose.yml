@@ -110,6 +110,7 @@
           accessToken: "{{ grafana_public_token }}"
           isEnabled: true
           share: public
+          timeSelectionEnabled: false
         status_code: [200, 400]
       register: grafana_share
       until: grafana_share.status in [200, 400]

@@ -723,8 +723,8 @@
     },
     {
       "id": 14,
-      "title": "Error logs by namespace",
-      "description": "Top 10 Kubernetes namespaces by error, fatal, and critical log count (5m window).",
+      "title": "Error logs by namespace / VM / LXC",
+      "description": "Top 10 Kubernetes namespaces, VMs, and LXCs by error, fatal, and critical log count (5m window).",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
@@ -743,8 +743,8 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "topk(10, sum by (namespace) (count_over_time({namespace=~\".+\"} !~ \" (WRN|INF) \" | detected_level=~\"error|fatal|critical\" [5m])))",
-          "legendFormat": "{{namespace}}",
+          "expr": "topk(10, sum by (source) (count_over_time({job=~\".+\"} !~ \" (WRN|INF) \" != \"entry too far behind\" != \"timestamp too old\" | detected_level=~\"error|fatal|critical\" | label_format src=\"{{ .namespace }}{{ .host }}\" | label_format source=\"hidden in public (#{{ substr 0 1 .src }}{{ len .src }})\" [5m])))",
+          "legendFormat": "{{source}}",
           "refId": "A"
         }
       ],
@@ -935,11 +935,11 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "[github.com/blavogiez-org/proxmox-configuration](https://github.com/blavogiez-org/proxmox-configuration)\n\n[blavogiez.fr](https://blavogiez.fr)"
+        "content": "These are error-oriented metrics, this dashboard is meant to show the possible mistakes\n\nThis dashboard is only exposed for the sake of a public personal project. Exposing metrics in public (and any unnecessary endpoint) is not something I like, thus they are restrained.\n\n[metrics.blavogiez.fr](https://metrics.blavogiez.fr) will automatically redirect to this dashboard\n\n[github.com/blavogiez-org/proxmox-configuration](https://github.com/blavogiez-org/proxmox-configuration)\n\n[blavogiez.fr](https://blavogiez.fr)"
       }
     }
   ],
-  "refresh": "1m",
+  "refresh": "5m",
   "schemaVersion": 39,
   "tags": [
     "infra",
@@ -955,9 +955,11 @@
     "from": "now-24h",
     "to": "now"
   },
-  "timepicker": {},
+  "timepicker": {
+    "hidden": true
+  },
   "timezone": "browser",
-  "title": "Monitoring",
+  "title": "Public-exposed restrained metrics (Only stats, no logs, no other requests allowed)",
   "uid": "ressources-public",
   "version": 9,
   "weekStart": ""
