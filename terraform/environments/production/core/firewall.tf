@@ -158,18 +158,6 @@ resource "proxmox_virtual_environment_firewall_rules" "pve1" {
     enabled = true
   }
 
-  rule {
-    type    = "in"
-    action  = "ACCEPT"
-    source  = "192.168.10.14/32"
-    dest    = "192.168.1.100/32"
-    dport   = "8006"
-    proto   = "tcp"
-    log     = "info"
-    comment = "V monitoring vers api proxmox (pve-exporter)"
-    enabled = true
-  }
-
 
   depends_on = [
     proxmox_virtual_environment_cluster_firewall.cluster,

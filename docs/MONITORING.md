@@ -1,6 +1,6 @@
 # Monitoring des services
 
-Une VM dédiée contient Prometheus, Grafana, Loki, PVE Prometheus Exporter et Gatus.
+Une VM dédiée contient Prometheus, Grafana, Loki et Gatus.
 Cette documentation explique comment la configuration est faite et comment diagnostiquer les erreurs possibles.
 
 
@@ -25,10 +25,9 @@ Le partage est recréé par le playbook de deploy du service monitoring (appel a
 
 Pour passer en public : renommer l'hôte en `metrics.{{ domain }}` dans `services/caddy/sites/grafana-expose.conf.j2`, enlever le `remote_ip` et le `{remote_host}` du 403 (derrière le tunnel ça afficherait l'ip interne de cloudflared).
 
-### notes Gatus et PVE exporter
+### notes Gatus
 
 - **Gatus** : les endpoints sont générés automatiquement depuis `services/caddy/sites/*.conf.j2` (hors `priv`). Pour exclure un site qui répond 404 par design, ajouter un commentaire `# pas monitoré par gatus` sur sa ligne d'ouverture Caddy.
-- **PVE exporter** : utilise le token `prometheus1@pam!prometheus1` (rôle `PVEAuditor` sur `/`, secret chiffré SOPS dans `services/monitoring/secrets.enc.yml`) et le flux TCP `8006` autorisé depuis `192.168.10.14` dans `terraform/environments/production/core/firewall.tf`.
 
 
 ## Installation Alloy
