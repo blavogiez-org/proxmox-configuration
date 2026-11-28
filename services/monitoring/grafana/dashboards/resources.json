@@ -328,9 +328,9 @@
       }
     },
     {
-      "id": 5,
-      "title": "Active pods",
-      "description": "Kubernetes pods emitting logs over the last 10 minutes.",
+      "id": 7,
+      "title": "Min node uptime",
+      "description": "Time elapsed since the last reboot of the most recently restarted node.",
       "type": "stat",
       "gridPos": {
         "x": 16,
@@ -339,18 +339,18 @@
         "h": 4
       },
       "datasource": {
-        "type": "loki",
-        "uid": "loki"
+        "type": "prometheus",
+        "uid": "prometheus"
       },
       "targets": [
         {
           "datasource": {
-            "type": "loki",
-            "uid": "loki"
+            "type": "prometheus",
+            "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "count(sum by (namespace, pod) (count_over_time({namespace=~\".+\"}[10m])))",
-          "legendFormat": "Active pods",
+          "expr": "min(time() - node_boot_time_seconds) / 86400",
+          "legendFormat": "Min node uptime",
           "refId": "A",
           "instant": true
         }
@@ -370,7 +370,7 @@
               }
             ]
           },
-          "unit": "none"
+          "unit": "d"
         },
         "overrides": []
       },
@@ -460,213 +460,13 @@
       }
     },
     {
-      "id": 7,
-      "title": "Max node uptime",
-      "description": "Time elapsed since the last reboot of the most stable node.",
-      "type": "stat",
-      "gridPos": {
-        "x": 0,
-        "y": 4,
-        "w": 8,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "max(time() - node_boot_time_seconds) / 86400",
-          "legendFormat": "Max node uptime",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "blue",
-                "value": null
-              }
-            ]
-          },
-          "unit": "d"
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      }
-    },
-    {
-      "id": 8,
-      "title": "Error log rate (1h)",
-      "description": "Ratio of error, fatal, and critical logs across the stack (K8s, Docker, LXC) over 1h.",
-      "type": "stat",
-      "gridPos": {
-        "x": 8,
-        "y": 4,
-        "w": 8,
-        "h": 4
-      },
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "editorMode": "code",
-          "expr": "sum(count_over_time({job=~\".+\"} | detected_level=~\"error|fatal|critical\" != \"entry too far behind\" != \"timestamp too old\" [1h])) / sum(count_over_time({job=~\".+\"}[1h])) * 100",
-          "legendFormat": "Error log rate (1h)",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 2,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 2
-              },
-              {
-                "color": "red",
-                "value": 5
-              }
-            ]
-          },
-          "unit": "percent"
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      }
-    },
-    {
-      "id": 9,
-      "title": "Logs per second",
-      "description": "Total log ingestion rate into Loki (K8s, Docker, LXC - 5m average).",
-      "type": "stat",
-      "gridPos": {
-        "x": 16,
-        "y": 4,
-        "w": 8,
-        "h": 4
-      },
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "editorMode": "code",
-          "expr": "sum(rate({job=~\".+\"}[5m]))",
-          "legendFormat": "Logs per second",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 1,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "blue",
-                "value": null
-              }
-            ]
-          },
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      }
-    },
-    {
       "id": 10,
-      "title": "Node CPU usage",
+      "title": "Kubernetes average CPU usage",
       "description": "Average CPU utilization across Kubernetes worker nodes.",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 4,
         "w": 12,
         "h": 7
       },
@@ -682,7 +482,7 @@
           },
           "editorMode": "code",
           "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{job=\"integrations/unix\",mode=\"idle\"}[5m])))",
-          "legendFormat": "Node CPU usage",
+          "legendFormat": "Kubernetes average CPU usage",
           "refId": "A"
         }
       ],
@@ -727,12 +527,12 @@
     },
     {
       "id": 11,
-      "title": "Node RAM usage",
+      "title": "Kubernetes average RAM usage",
       "description": "Average memory utilization across Kubernetes worker nodes.",
       "type": "timeseries",
       "gridPos": {
         "x": 12,
-        "y": 8,
+        "y": 4,
         "w": 12,
         "h": 7
       },
@@ -748,7 +548,7 @@
           },
           "editorMode": "code",
           "expr": "100 * (1 - sum(node_memory_MemAvailable_bytes{job=\"integrations/unix\"}) / sum(node_memory_MemTotal_bytes{job=\"integrations/unix\"}))",
-          "legendFormat": "Node RAM usage",
+          "legendFormat": "Kubernetes average RAM usage",
           "refId": "A"
         }
       ],
@@ -792,13 +592,272 @@
       }
     },
     {
+      "id": 8,
+      "title": "Error log rate",
+      "description": "Ratio of error, fatal, and critical logs across the stack (K8s, Docker, LXC - 5m window).",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(rate({job=~\".+\"} | detected_level=~\"error|fatal|critical\" != \"entry too far behind\" != \"timestamp too old\" [5m])) / sum(rate({job=~\".+\"}[5m])) * 100",
+          "legendFormat": "Error log rate",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "orange",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "decimals": 2,
+          "min": 0,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Logs per second",
+      "description": "Total log ingestion rate into Loki (K8s, Docker, LXC - 5m average).",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 11,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "sum(rate({job=~\".+\"}[5m]))",
+          "legendFormat": "Logs/s",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "decimals": 1,
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "title": "Error logs by namespace",
+      "description": "Top 10 Kubernetes namespaces by error, fatal, and critical log count (5m window).",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "topk(10, sum by (namespace) (count_over_time({namespace=~\".+\"} | detected_level=~\"error|fatal|critical\" [5m])))",
+          "legendFormat": "{{namespace}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "decimals": 0,
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Active pods",
+      "description": "Kubernetes pods emitting logs over a 10m rolling window.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "count(sum by (namespace, pod) (count_over_time({namespace=~\".+\"}[10m])))",
+          "legendFormat": "Active pods",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "light-blue",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "decimals": 0,
+          "min": 0,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
       "id": 12,
       "title": "Disk usage by node",
       "description": "Root filesystem utilization per worker node.",
       "type": "bargauge",
       "gridPos": {
         "x": 0,
-        "y": 15,
+        "y": 25,
         "w": 16,
         "h": 5
       },
@@ -866,11 +925,11 @@
     },
     {
       "id": 13,
-      "title": "Stack",
+      "title": "https://blavogiez.fr",
       "type": "text",
       "gridPos": {
         "x": 16,
-        "y": 15,
+        "y": 25,
         "w": 8,
         "h": 5
       },
@@ -900,6 +959,6 @@
   "timezone": "browser",
   "title": "Monitoring",
   "uid": "ressources-public",
-  "version": 7,
+  "version": 9,
   "weekStart": ""
 }

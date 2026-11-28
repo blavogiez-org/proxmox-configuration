@@ -1,6 +1,6 @@
 # Monitoring des services
 
-Une VM dédiée contient Prometheus, Grafana, Loki, PVE Prometheus Exporter et Uptime Kuma.
+Une VM dédiée contient Prometheus, Grafana, Loki, PVE Prometheus Exporter et Gatus.
 Cette documentation explique comment la configuration est faite et comment diagnostiquer les erreurs possibles.
 
 
@@ -8,14 +8,15 @@ Cette documentation explique comment la configuration est faite et comment diagn
 
 | Scope | Dashboard | Source |
 |---|---|---|
-| Proxmox / LXC / VM | Proxmox via Prometheus `10347` | `mittelab/proxmox-via-prometheus-dashboard` |
-| LXC logs | Custom homelab LXC logs | `ici` |
+| Infra (public) | Monitoring (`ressources-public`, dossier `Infra`) | `services/monitoring/grafana/dashboards/resources.json` |
+| LXC logs | Custom infra LXC logs | `ici` |
 | Linux hosts / nodes k8s | Node Exporter Full `1860` (provisionné) | `rfmoz/grafana-dashboards` |
 | Logs pods k8s | Loki Kubernetes Logs `15141` (provisionné) | grafana.com, `${DS_LOKI}` remplacé par `Loki` et `allValue` de `stream` en `.*` (pas de label `stream` avec `loki.source.kubernetes`) |
 
 ## dashboard partagé
 
-Le dashboard `Monitoring` (uid `ressources-public`) est partagé via les shared dashboards de Grafana.
+Le dashboard `Monitoring` (uid `ressources-public`, dossier `Infra`, en anglais) est partagé via les shared dashboards de Grafana.
+Il expose les métriques clés de l'infra : disponibilité et latence P95 Gatus, expiration TLS, uptime min, CPU/RAM/disque des nodes Kubernetes, ainsi que les courbes timeseries de logs (`Error log rate`, `Logs per second`, top 10 `Error logs by namespace`, `Active pods`).
 Grafana exécute lui-même les requêtes des panels côté serveur, donc la route n'expose que `/public-dashboards/*`, `/api/public/*` et `/public/*` (jamais le login ni l'api admin).
 
 Pour l'instant c'est en privé (vpn) le temps de tester : `https://metrics.priv.blavogiez.fr` (redirige vers `/public-dashboards/<token>`)
@@ -23,6 +24,11 @@ Pour l'instant c'est en privé (vpn) le temps de tester : `https://metrics.priv.
 Le partage est recréé par le playbook de deploy du service monitoring (appel api avec le token fixe `grafana_public_token` de `settings.yml`) : si le volume saute, le lien reste le même, pas de clic dans l'ui.
 
 Pour passer en public : renommer l'hôte en `metrics.{{ domain }}` dans `services/caddy/sites/grafana-expose.conf.j2`, enlever le `remote_ip` et le `{remote_host}` du 403 (derrière le tunnel ça afficherait l'ip interne de cloudflared).
+
+### notes Gatus et PVE exporter
+
+- **Gatus** : les endpoints sont générés automatiquement depuis `services/caddy/sites/*.conf.j2` (hors `priv`). Pour exclure un site qui répond 404 par design, ajouter un commentaire `# pas monitoré par gatus` sur sa ligne d'ouverture Caddy.
+- **PVE exporter** : utilise le token `prometheus1@pam!prometheus1` (rôle `PVEAuditor` sur `/`, secret chiffré SOPS dans `services/monitoring/secrets.enc.yml`) et le flux TCP `8006` autorisé depuis `192.168.10.14` dans `terraform/environments/production/core/firewall.tf`.
 
 
 ## Installation Alloy
