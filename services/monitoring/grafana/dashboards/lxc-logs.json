@@ -62,7 +62,7 @@
   "refresh": "10s",
   "schemaVersion": 39,
   "tags": [
-    "homelab",
+    "infra",
     "loki",
     "logs"
   ],
