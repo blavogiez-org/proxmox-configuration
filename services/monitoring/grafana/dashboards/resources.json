@@ -724,7 +724,7 @@
     {
       "id": 14,
       "title": "Error logs by namespace / VM / LXC",
-      "description": "Top 10 Kubernetes namespaces, VMs, and LXCs by error, fatal, and critical log count (5m window).",
+      "description": "Top 10 Kubernetes namespaces, VMs, and LXCs by error, fatal, and critical log count (5m window; source names anonymized in public view).",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
