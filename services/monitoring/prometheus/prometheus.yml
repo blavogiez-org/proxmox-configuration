@@ -3,20 +3,8 @@ global:
 
 # on prend le exporter
 scrape_configs:
-  - job_name: proxmox
-    metrics_path: /pve
-    params:
-      module: [default]
-      cluster: ["1"]
-      node: ["1"]
+  - job_name: gatus
+    metrics_path: /metrics
     static_configs:
       - targets:
-          #IP NODEE PROXMOX A REPLACE
-          - 192.168.1.100
-    relabel_configs:
-      - source_labels: [__address__]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - target_label: __address__
-        replacement: pve-exporter:9221
+          - gatus:8080

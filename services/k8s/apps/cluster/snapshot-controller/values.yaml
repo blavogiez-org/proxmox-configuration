@@ -1,0 +1,3 @@
+# crds snapshot.storage.k8s.io + controller attendus par le csi-snapshotter de longhorn (sinon il spam "failed to list *v1.VolumeSnapshotClass")
+# cf https://longhorn.io/docs/latest/snapshots-and-backups/csi-snapshot-support/enable-csi-snapshot-support/
+keepCRDs: true

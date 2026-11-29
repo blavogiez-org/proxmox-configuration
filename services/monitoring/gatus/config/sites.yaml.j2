@@ -1,9 +1,9 @@
 # https://github.com/TwiN/gatus#configuring-email-alerts
+metrics: true
 endpoints: 
-{% for site in retrieved_websites.stdout_lines %}
-{% set resolved_site = site | replace('{{ domain }}', domain) %}
-  - name: {{ resolved_site }}
-    url: "{{ resolved_site }}"
+{% for site in retrieved_websites.stdout_lines | join(', ') | replace('{{ domain }}', domain) | split(', ') | unique %}
+  - name: {{ site }}
+    url: "{{ site }}"
     interval: 120s
     conditions:
       - "[STATUS] == any(200, 429)"

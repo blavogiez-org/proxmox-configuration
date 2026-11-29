@@ -1,6 +1,6 @@
 # raccourci de liens vers le contenu brut du dépôt proxmox-gitops
 
-https://get.{{ domain }} {
+https://get.{{ domain }} { # pas monitoré par gatus
 	rewrite * /jobacogiez-org/proxmox-gitops/main{uri}
 
 	reverse_proxy https://raw.githubusercontent.com {

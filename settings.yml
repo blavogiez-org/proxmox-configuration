@@ -1,6 +1,8 @@
 domain: "blavogiez.fr"
 timezone: "Europe/Paris"
 admin_user: "admin"
+# ce n est pas un secret, d'où le skip checkov, c'est un token public de partage grafana, pas sensible, il est fait pour donner uniquement accès au dashboard public non sensible (Aucune logs, juste des compteurs)
+grafana_public_token: "75baf9c7bbde412d8323100fa4594e6e" # checkov:skip=CKV_SECRET_6: public grafana share token, non-sensitive
 
 proxmox:
   endpoint: "https://192.168.1.100:8006/api2/json"

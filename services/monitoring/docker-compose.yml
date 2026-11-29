@@ -10,7 +10,7 @@ services:
       - ./caddy:/etc/caddy:ro 
 
   grafana:
-    image: grafana/grafana:13.0.1
+    image: grafana/grafana:13.3.2
     restart: unless-stopped
     ports:
       - "3000:3000"
@@ -40,18 +40,6 @@ services:
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
-
-  # exterieur au pve pour pas etre trop privilegie
-  pve-exporter:
-    image: prompve/prometheus-pve-exporter:3.9.0
-    restart: unless-stopped
-    ports:
-      - "9221:9221"
-    environment:
-      PVE_USER: ${PVE_USER:?PVE_USER must be set}
-      PVE_TOKEN_NAME: ${PVE_TOKEN_NAME:?PVE_TOKEN_NAME must be set}
-      PVE_TOKEN_VALUE: ${PVE_TOKEN_VALUE:?PVE_TOKEN_VALUE must be set}
-      PVE_VERIFY_SSL: "false"
 
   gatus:
     image: ghcr.io/twin/gatus:stable
