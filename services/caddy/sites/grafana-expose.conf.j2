@@ -1,5 +1,11 @@
 https://metrics.priv.{{ domain }} {
 
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+    }
+
     # que les dashboards partagés (jamais le login ni l'api admin), en vpn le temps de tester. Et surtout des métriques "anonymes" qui n'exposent rien (aucune log, mais un nombre de logs ça va)
     @vpn_public {
         remote_ip 10.8.0.0/24
@@ -10,7 +16,11 @@ https://metrics.priv.{{ domain }} {
     }
 
     # lien court vers le dashboard partagé (token fixe dans settings.yml)
-    handle / {
+    @vpn_root {
+        remote_ip 10.8.0.0/24
+        path /
+    }
+    handle @vpn_root {
         redir * /public-dashboards/{{ grafana_public_token }}
     }
 
