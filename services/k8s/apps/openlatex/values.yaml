@@ -1,9 +1,32 @@
 namespace: "blavogiez-openlatex"
 namespacedUrl: openlatex-temp.priv.blavogiez.fr
+createSecrets: false
+
+gateway:
+  create: false
+  name: traefik-gateway
+  namespace: traefik
+  sectionName: web
+  grafanaRoute:
+    enabled: false
+
+networkPolicies:
+  traefikNamespace: traefik
+  prometheusNamespace: alloy-system
+  prometheusPodLabels:
+    app: null
+    app.kubernetes.io/name: alloy
+
 workerHpa:
   minReplicas: 8
   maxReplicas: 20
 
+B2_S3_ENDPOINT: "https://s3.eu-central-003.backblazeb2.com"
+B2_BUCKET_NAME: "openlatex"
+B2_REGION: "eu-central-003"
+
 deployments:
+  worker:
+    runtimeClassName: gvisor
   pg-bkup-s3:
     enabled: true
