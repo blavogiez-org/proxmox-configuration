@@ -1,24 +1,17 @@
 https://openlatex.{{ domain }} {
     import security_headers
-    reverse_proxy 172.16.10.52:8000
-}
 
-https://openlatex-dev.{{ domain }} {
-    import security_headers
-    reverse_proxy 172.16.10.52:8000 
-}
-
-# redirige vers le namespace kubernetes openlatex-dev (branches de features) pour test. L'ingress kube absorbera ce domaine spécifique et redirigera vers le service namespace dev
-https://openlatex-dev.priv.{{ domain }} {
-
-    @vpn_only remote_ip 10.8.0.0/24    
-    handle @vpn_only {
-    	# temp : traefik ecoute port différent (sinon il override le ingress)
-        reverse_proxy 172.16.10.52:8000
+    @grafana_entry path /grafana /grafana/*
+    handle @grafana_entry {
+        redir * /public-dashboards/{{ grafana_openlatex_public_token }}
     }
 
-    # Bloqué pour tout le reste
+    @grafana_public path /public-dashboards/* /api/public/* /public/*
+    handle @grafana_public {
+        reverse_proxy 192.168.10.14:3000
+    }
+
     handle {
-        respond "Accès privé uniquement en local. Votre ip {remote_host} a été refusée" 403
+        reverse_proxy 172.16.10.63:80
     }
 }

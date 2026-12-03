@@ -1,5 +1,5 @@
 namespace: "blavogiez-openlatex"
-namespacedUrl: openlatex-temp.priv.blavogiez.fr
+namespacedUrl: openlatex.blavogiez.fr
 createSecrets: false
 
 gateway:
