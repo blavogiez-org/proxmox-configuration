@@ -1,0 +1,162 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: k6-traffic-scripts
+  namespace: blavogiez-openlatex
+data:
+  stress-compile.js: |
+    import http from 'k6/http';
+    import { check } from 'k6';
+
+    const BASE_URL = __ENV.BASE_URL || 'https://openlatex.blavogiez.fr';
+    const TEST_KEY = __ENV.TEST_KEY || '';
+
+    export const options = {
+      thresholds: {
+        checks: ['rate>0.95'],
+      },
+      scenarios: {
+        stress_compile: {
+          executor: 'shared-iterations',
+          vus: 10,
+          iterations: parseInt(__ENV.BURST_RATE || '100', 10),
+          maxDuration: '5m',
+        },
+      },
+    };
+
+    const DOCUMENTS = [
+      String.raw`\documentclass{article}\begin{document}Hello, OpenLaTeX!\end{document}`,
+      String.raw`\documentclass{article}\usepackage{amsmath}\begin{document}\[E = mc^2\]\end{document}`,
+      String.raw`\documentclass{article}\begin{document}\section{Test}This is a stress test compilation.\end{document}`,
+      String.raw`\documentclass{article}\begin{document}\begin{itemize}\item Alpha\item Beta\item Gamma\end{itemize}\end{document}`,
+      String.raw`\documentclass{article}\usepackage{amsmath}\begin{document}\[\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}\]\end{document}`,
+    ];
+
+    export default function () {
+      const content = DOCUMENTS[Math.floor(Math.random() * DOCUMENTS.length)];
+      const payload = JSON.stringify({
+        files: [{ path: 'main.tex', content, file_type: 'tex' }],
+        mainFile: 'main.tex',
+      });
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (TEST_KEY) headers['X-Test-Key'] = TEST_KEY;
+
+      const res = http.post(`${BASE_URL}/compile`, payload, {
+        headers,
+        tags: { scenario: 'stress-compile' },
+        timeout: '60s',
+      });
+
+      check(res, {
+        'status 200': (r) => r.status === 200,
+      });
+    }
+  run-traffic.sh: |
+    #!/bin/sh
+    set -eu
+    case "$(date +%H)" in
+      0[0-6]) PROB=6  ;;
+      0[7-8]) PROB=25 ;;
+      09)     PROB=40 ;;
+      1[0-1]) PROB=50 ;;
+      1[2-5]) PROB=80 ;;
+      1[6-8]) PROB=35 ;;
+      *)      PROB=15 ;;
+    esac
+    [ "$(shuf -i 1-100 -n 1)" -gt "$PROB" ] && exit 0
+    TEST_KEY=$(cat /secrets/TEST_BYPASS_SECRET)
+    export TEST_KEY
+    exec k6 run -e BURST_RATE="$(shuf -n 1 -e 15 60 200 275)" /scripts/stress-compile.js
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: k6-traffic-sim
+  namespace: blavogiez-openlatex
+  annotations:
+    seccomp.security.alpha.kubernetes.io/pod: runtime/default
+spec:
+  schedule: "* * * * *"
+  timeZone: "Europe/Paris"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 300
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            app: k6-traffic-sim
+          annotations:
+            seccomp.security.alpha.kubernetes.io/pod: runtime/default
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 12345
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: k6
+              image: grafana/k6:1.8.3@sha256:2cd9cd09e4119340a122aaf06f30cf3009c19db23b87954909fba0d3eda58e08
+              command: ["/bin/sh", "/scripts/run-traffic.sh"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 12345
+                capabilities:
+                  drop:
+                    - ALL
+                seccompProfile:
+                  type: RuntimeDefault
+              env:
+                - name: TZ
+                  value: "Europe/Paris"
+                - name: BASE_URL
+                  value: "https://openlatex.blavogiez.fr"
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: secrets
+                  mountPath: /secrets
+                  readOnly: true
+          volumes:
+            - name: scripts
+              configMap:
+                name: k6-traffic-scripts
+            - name: secrets
+              secret:
+                secretName: latex-compile-secret
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: k6-traffic-egress-network-policy
+  namespace: blavogiez-openlatex
+spec:
+  podSelector:
+    matchLabels:
+      app: k6-traffic-sim
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
