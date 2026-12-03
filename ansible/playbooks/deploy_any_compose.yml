@@ -98,20 +98,25 @@
       when:
         - target_remote_stack.changed or target_templates.changed
 
-    - name: exclusif au service monitoring ; partage public du dashboard ressources-public avec un token fixe (= lien stable, recréé si le volume grafana saute)
+    - name: exclusif au service monitoring ; partage public des dashboards avec un token fixe (= lien stable, recréé si le volume grafana saute)
       ansible.builtin.uri:
-        url: "http://localhost:3000/api/dashboards/uid/ressources-public/public-dashboards/"
+        url: "http://localhost:3000/api/dashboards/uid/{{ item.uid }}/public-dashboards/"
         method: POST
         user: admin
         password: "{{ vault.grafana.admin_password }}"
         force_basic_auth: true
         body_format: json
         body:
-          accessToken: "{{ grafana_public_token }}"
+          accessToken: "{{ item.token }}"
           isEnabled: true
           share: public
           timeSelectionEnabled: false
         status_code: [200, 400]
+      loop:
+        - uid: ressources-public
+          token: "{{ grafana_public_token }}"
+        - uid: openlatex-public
+          token: "{{ grafana_openlatex_public_token }}"
       register: grafana_share
       until: grafana_share.status in [200, 400]
       retries: 10

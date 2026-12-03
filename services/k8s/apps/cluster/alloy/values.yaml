@@ -7,6 +7,8 @@
 # le firewall SDN proxmox autorise les ports loki / prometheus de push uniquement avec que l url de write (autrement il peut pas joindre reseau admin)
 alloy:
   enableReporting: false
+  clustering:
+    enabled: true
   configMap:
     content: |
       loki.write "monitoring" {
@@ -62,5 +64,33 @@ alloy:
 
       prometheus.scrape "node" {
         targets    = prometheus.exporter.unix.node.targets
+        forward_to = [prometheus.remote_write.monitoring.receiver]
+      }
+
+      prometheus.scrape "openlatex_compiler" {
+        targets = [{
+          __address__ = "producer-svc.blavogiez-openlatex.svc:9000",
+          namespace   = "blavogiez-openlatex",
+          cluster     = "blavogiez-openlatex",
+        }]
+        job_name        = "k3s-compiler"
+        scrape_interval = "15s"
+        clustering {
+          enabled = true
+        }
+        forward_to = [prometheus.remote_write.monitoring.receiver]
+      }
+
+      prometheus.scrape "openlatex_account_manager" {
+        targets = [{
+          __address__ = "crud-api-svc.blavogiez-openlatex.svc:8000",
+          namespace   = "blavogiez-openlatex",
+          cluster     = "blavogiez-openlatex",
+        }]
+        job_name        = "account-manager"
+        scrape_interval = "15s"
+        clustering {
+          enabled = true
+        }
         forward_to = [prometheus.remote_write.monitoring.receiver]
       }
