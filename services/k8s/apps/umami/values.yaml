@@ -1,0 +1,100 @@
+# analytics sans cookies (cf cnil)
+# cf https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience
+# seul /api/send est expose en public, le script est servi par blavogiez.fr (/umami-web-analytics.js)
+defaultPodOptions:
+  runtimeClassName: gvisor
+  securityContext:
+    runAsNonRoot: true
+    fsGroup: 70
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+controllers:
+  umami:
+    strategy: Recreate
+    containers:
+      app:
+        securityContext:
+          runAsUser: 1001
+          runAsGroup: 65533
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+        image:
+          repository: ghcr.io/umami-software/umami
+          tag: postgresql-latest
+        env:
+          PORT: "3000"
+          HOSTNAME: "0.0.0.0"
+        envFrom:
+          - secretRef:
+              name: umami-secret
+      db:
+        securityContext:
+          runAsUser: 70
+          runAsGroup: 70
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+        image:
+          repository: postgres
+          tag: 16-alpine
+        env:
+          PGDATA: "/var/lib/postgresql/data/pgdata"
+        envFrom:
+          - secretRef:
+              name: umami-secret
+
+service:
+  umami:
+    controller: umami
+    ports:
+      http:
+        port: 3000
+
+persistence:
+  data:
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    advancedMounts:
+      umami:
+        db:
+          - path: /var/lib/postgresql/data
+
+route:
+  umami-public:
+    enabled: true
+    kind: HTTPRoute
+    parentRefs:
+      - name: traefik-gateway
+        namespace: traefik
+    hostnames:
+      - umami-web-analytics.blavogiez.fr
+    rules:
+      - matches:
+          - path:
+              type: Exact
+              value: /api/send
+        backendRefs:
+          - name: umami
+            port: 3000
+  umami-priv:
+    enabled: true
+    kind: HTTPRoute
+    parentRefs:
+      - name: traefik-gateway
+        namespace: traefik
+    hostnames:
+      - umami-web-analytics.priv.blavogiez.fr
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        backendRefs:
+          - name: umami
+            port: 3000
