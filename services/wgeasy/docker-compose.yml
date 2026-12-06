@@ -23,3 +23,17 @@ services:
       - SYS_MODULE
     devices:
       - /dev/net/tun:/dev/net/tun
+
+  wstunnel:
+    image: ghcr.io/erebe/wstunnel:latest
+    container_name: wstunnel
+    network_mode: host
+    restart: unless-stopped
+    command:
+      - /home/app/wstunnel
+      - server
+      - --restrict-to
+      - 127.0.0.1:51820
+      - --restrict-http-upgrade-path-prefix
+      - "${WSTUNNEL_SECRET}"
+      - ws://192.168.10.1:8080

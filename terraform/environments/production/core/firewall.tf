@@ -158,6 +158,18 @@ resource "proxmox_virtual_environment_firewall_rules" "pve1" {
     enabled = true
   }
 
+  rule {
+    type    = "in"
+    action  = "ACCEPT"
+    source  = "192.168.10.13/32"
+    dest    = "192.168.10.1/32"
+    dport   = "8080"
+    proto   = "tcp"
+    log     = "info"
+    comment = "V caddy vers wstunnel (WireGuard over WebSocket)"
+    enabled = true
+  }
+
 
   depends_on = [
     proxmox_virtual_environment_cluster_firewall.cluster,
