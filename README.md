@@ -1,65 +1,66 @@
-# Configuration d'une infrastructure Proxmox
+# Proxmox infrastructure configuration
 
-## Informations de développement
+## Development info
 
-La base commune est développée et maintenue par **Baptiste Lavogiez** et **Jonas Facon**, avec pour objectif de proposer une infrastructure serveur fiable, automatisée et reproductible autour de Proxmox VE.
+The shared base is built and maintained by **Baptiste Lavogiez** and **Jonas Facon**, with the goal of running a reliable, automated, and reproducible server infrastructure on Proxmox VE.
 
-Notre projet commun a vocation à être la source commune de nos infrastructures Proxmox personnelles (templates, outils d'administration type VPN...). Puisqu'ayant chacun un serveur avec des besoins et services différents, ce dépôt est forké par chacun.
+The common repository serves as the shared foundation for our personal Proxmox infrastructures (VM templates, admin tooling like VPN, etc.). Since we each run a server with different needs and services, we each maintain a personal fork.
 
-Puisque le dépôt doit être public, et pour que les workflows le soient aussi, nous restons sur GitHub par simplicité. 
+Because the repository and its workflows need to stay public, we host it on GitHub for simplicity.
 
-**Pour des raisons de sécurité vis-à-vis des runners auto-hébergés, les dépôts fork n'autorisent pas de PR (un run non autorisé pourrait être une introduction sur le réseau privé au PVE). Pour faire une PR en n'étant pas membre, il faut la faire sur le dépôt commun (il n'a aucun runner privé rattaché).** 
+**For security reasons regarding self-hosted runners, fork repositories do not accept external PRs (an unauthorized workflow run could reach the private PVE network). If you are not a member and want to open a PR, target the shared base repository instead (it has no private runner attached).**
 
-Ce projet privilégie une approche Infrastructure as Code et similaire aux principes GitOps.
+This project follows an Infrastructure as Code and GitOps-oriented approach.
 
-### Réalisé par
+### Authors
 
-| Auteur            | Email                                                             | GitHub                                                           |
-| ----------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Author            | Email                                                             | GitHub                                    |
+| ----------------- | ----------------------------------------------------------------- | ----------------------------------------- |
 | Baptiste Lavogiez | [baptiste.lavogiez@proton.me](mailto:baptiste.lavogiez@proton.me) | [blavogiez](https://github.com/blavogiez) |
 | Jonas Facon       | [jonas.facon@proton.me](mailto:jonas.facon@proton.me)             | [Jonas0o0](https://github.com/Jonas0o0)   |
 
-## Présentation
+## Overview
 
-L’objectif de ce projet est de concevoir un serveur Proxmox VE clé en main.
-Il est pensé pour fournir une base solide regroupant les services essentiels dont tout serveur a besoin, comme un VPN, un reverse proxy, ainsi qu’une configuration sécurisée et fiable.
-Cela inclut notamment le chiffrement des disques, les sauvegardes automatiques et la gestion de réseaux virtuels.
+The goal of this project is to build a turnkey Proxmox VE server.
+It provides a baseline covering the core services any server needs, such as a VPN, a reverse proxy, and a hardened configuration.
+This includes disk encryption, automated backups, and virtual network management.
 
-Pour plus de détails sur l'architecture réseau et les composants, consultez la **[Documentation de l'Infrastructure](docs/INFRA.md)**.
+For more details on network architecture and components, see the **[infrastructure documentation](docs/INFRA.md)**.
 
-## Conventions de développement
+## Development conventions
 
-Puisqu'il s'agit d'un projet commun, nous définissons ces conventions :
-- Limiter le développement par IA afin d'apprendre au mieux, n'utiliser que pour se documenter / review
-- Lorsque l'on utilise un nouvel outil, se renseigner rapidement sur les bonnes pratiques
-- Appliquer les principes [DRY, KISS, YAGNI](https://scalastic.io/solid-dry-kiss/)
-- [Feature branch](https://www.atlassian.com/fr/git/tutorials/comparing-workflows/feature-branch-workflow) et merge requests (à part pour des petits edit / modifications de doc)
-- Pour les installations complexes, écrire une documentation / procédure pour que l'autre puisse la reproduire
+Since this is a shared project, we follow a few ground rules:
+- When adopting a new tool, take time to check best practices first
+- Apply [DRY, KISS, YAGNI](https://scalastic.io/solid-dry-kiss/)
+- Use [feature branches](https://www.atlassian.com/git/tutorials/comparing-workflows/feature-branch-workflow) and pull requests (except for small edits or doc updates)
+- For complex setups, write a short doc or procedure so the other can reproduce it
 
-## Approche GitOps & auto-déploiement
+## GitOps approach and auto-deployment
 
-Le projet repose sur une approche GitOps : le dépôt Git constitue la source de vérité de l’infrastructure.
+The project relies on a GitOps workflow: the Git repository is the single source of truth for the infrastructure.
 
-Ainsi, chaque modification validée sur la branche `main` déclenche automatiquement la mise à jour des serveurs, garantissant une configuration cohérente, versionnée et reproductible.
+Every merged change on the deployment branch automatically triggers server updates, keeping configuration consistent, versioned, and reproducible.
 
-Pour résumer rapidement, les déploiements des services d'administration sont réalisés par playbooks, avec un playbook Ansible pouvant assurer le déploiement de n'importe quel service en argument (grâce à l'arborescence du dépôt avec une logique uniforme). En CI/CD, nous itérons donc sur tous les services déployables et appelons ce playbook.
+In short, admin services are deployed via Ansible playbooks, with a generic playbook able to deploy any service passed as an argument (thanks to a uniform directory structure across the repo). In CI/CD, we iterate over all deployable services and invoke this playbook.
 
-Ce playbook va :
-- obtenir les secrets du Vault, secrets correspondant au service en argument (chemin = nom service) ;
-- copier la stack vers l'hôte (même nom que le service), s'agissant d'une VM ou LXC ;
-- injecter les variables et secrets dans les templates Jinja2 ;
-- redémarrer la stack docker compose si l'ensemble a changé.
+This playbook:
+- decrypts the service secrets stored in Git with **SOPS / age** (when the service has any);
+- copies the stack to the target host (named after the service), whether it is a VM or an LXC container;
+- renders Jinja2 templates with variables and decrypted secrets;
+- restarts the Docker Compose stack if anything changed.
 
-### Optimisation
+For Kubernetes workloads managed by ArgoCD, secrets are also stored encrypted with **SOPS / age** and decrypted in-cluster by the SOPS Kubernetes Operator.
 
-Nous utilisons une [action réutilisable](https://github.com/tj-actions/changed-files) qui détecte si un fichier du service a changé dans le dernier commit (configuration conteneur / fichier monté). Ainsi, seuls les services qui ont changé (= ayant besoin d'être redéployés) sont redéployés. C'est dans notre cas plus rapide et optimisé que de faire le playbook ansible sur tous les hôtes car nos services changent rarement, et dans le cas d'une "vérification de changement" uniquement par Ansible on perdrait le temps à contacter tous les hôtes, alors qu'en réalité on peut savoir qui a besoin d'être redéployé avec le dernier commit.
+### Optimization
 
-Côté GitHub Actions, le système de matrix permet de paralléliser un job sur lequel est itéré une liste, en l'occurrence les services (obtenus par [cette action réutilisable](github.com/philips-labs/list-folder-action))
+We use a [reusable action](https://github.com/tj-actions/changed-files) to detect which service files changed in the latest commit (container config or mounted files). That way, only modified services (= the ones that actually need a redeploy) are redeployed. This is faster than running Ansible against every host to check for drift, since most services rarely change and Git already tells us what changed.
 
-Ces mises à jour sont appliquées sur les dépôts forks. En voici un exemple (déclenchement manuel, avec tout de déployé) : 
-<img width="1198" height="596" alt="image" src="https://github.com/user-attachments/assets/1bae44da-15ec-4ae2-846d-1de670e07528" />
+On GitHub Actions, a matrix strategy runs service deployments in parallel across the list of services (fetched with [this reusable action](https://github.com/philips-labs/list-folder-action)).
 
-[Run correspondant](https://github.com/blavogiez-org/proxmox-configuration/actions/runs/28758799580)
+These updates run on the personal forks. Here is an example run (manual trigger deploying everything):
+<img width="1198" height="596" alt="GitHub Actions matrix deployment run" src="https://github.com/user-attachments/assets/1bae44da-15ec-4ae2-846d-1de670e07528" />
 
-Il n'y a pas toujours de secrets Vault associés au service. Si il n'y en a pas, on met un avertissement.
-Pour voir le cas où il y en a un, voir le service `cloudflared` et [son itération](https://github.com/blavogiez-org/proxmox-configuration/actions/runs/28758799580/job/85270533716).
+[Corresponding workflow run](https://github.com/blavogiez-org/proxmox-configuration/actions/runs/28758799580)
+
+Not every service has SOPS-encrypted secrets attached. When none exist, the playbook logs a warning and continues.
+For an example with secrets, see the `cloudflared` service and [its job run](https://github.com/blavogiez-org/proxmox-configuration/actions/runs/28758799580/job/85270533716).
