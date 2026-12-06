@@ -94,3 +94,15 @@ alloy:
         }
         forward_to = [prometheus.remote_write.monitoring.receiver]
       }
+
+      prometheus.scrape "kube_state_metrics" {
+        targets = [{
+          __address__ = "kube-state-metrics.kube-system.svc:8080",
+        }]
+        job_name        = "kube-state-metrics"
+        scrape_interval = "30s"
+        clustering {
+          enabled = true
+        }
+        forward_to = [prometheus.remote_write.monitoring.receiver]
+      }
