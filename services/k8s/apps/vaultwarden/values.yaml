@@ -23,9 +23,39 @@ controllers:
               - ALL
         image:
           repository: vaultwarden/server
-          tag: latest
+          tag: "1.37.5"
         env:
           DATA_FOLDER: "/config"
+          DOMAIN: "https://vaultwarden.priv.blavogiez.fr"
+          DISABLE_ICON_DOWNLOAD: "true"
+          # passer a false apres creation du compte
+          SIGNUPS_ALLOWED: "true"
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /alive
+                port: 80
+              initialDelaySeconds: 15
+              periodSeconds: 30
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /alive
+                port: 80
+              initialDelaySeconds: 5
+              periodSeconds: 10
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
 service:
   vaultwarden:
     controller: vaultwarden
@@ -50,8 +80,8 @@ route:
     parentRefs:
       - name: traefik-gateway
         namespace: traefik
-    hostnames: 
-      - vaultwarden-vide-poc.priv.blavogiez.fr 
+    hostnames:
+      - vaultwarden.priv.blavogiez.fr
     rules: 
       - matches:
           - path: 

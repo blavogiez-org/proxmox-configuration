@@ -4,10 +4,14 @@ https://blavogiez.fr {
 }
 
 https://vaultwarden.priv.{{ domain }} {
+    import security_headers
 
     @vpn_only remote_ip 10.8.0.0/24    
     handle @vpn_only {
-        reverse_proxy http://192.168.10.17:8000
+        reverse_proxy 172.16.10.63:80 172.16.10.64:80 172.16.10.65:80 {
+            lb_try_duration 2s
+            fail_duration 10s
+        }
     }
 
     # Bloqué pour tout le reste
