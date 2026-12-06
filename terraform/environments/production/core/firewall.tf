@@ -203,11 +203,6 @@ locals {
       guest_id   = module.monitoring.lxc_id
       ports      = ["3000", "8080"]
     }
-    authentik = {
-      guest_type = "vm"
-      guest_id   = module.authentik.vm_id
-      ports      = ["9000"]
-    }
     terraform_backend = {
       guest_type = "vm"
       guest_id   = one(data.proxmox_virtual_environment_vms.terraform_backend.vms).vm_id

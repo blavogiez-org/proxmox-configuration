@@ -111,7 +111,6 @@ jobs:
         service: ${{ fromJSON(needs.services-to-deploy.outputs.services) }}
         exclude:
           - service: ""
-          - service: authentik
           - service: base-vm
           - service: kanboard
           - service: rasdaemon

@@ -33,19 +33,6 @@ https://nextcloud.priv.{{ domain }} {
     }
 }
 
-https://authentik.priv.{{ domain }} {
-
-    @vpn_only remote_ip 10.8.0.0/24    
-    handle @vpn_only {
-        reverse_proxy 192.168.10.16:9000
-    }
-
-    # Bloqué pour tout le reste
-    handle {
-        respond "Accès privé uniquement en local. Votre ip {remote_host} a été refusée" 403
-    }
-}
-
 https://ck-x.priv.{{ domain }} {
 
     @vpn_only remote_ip 10.8.0.0/24    
