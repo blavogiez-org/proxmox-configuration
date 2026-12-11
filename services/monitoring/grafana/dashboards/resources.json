@@ -15,7 +15,7 @@
       }
     ]
   },
-  "description": "Public view of infrastructure services, availability, Kubernetes platform, and logs. Service status: https://status.blavogiez.fr",
+  "description": "Public view of infrastructure services, availability, Kubernetes platform, and logs. Service status: https://status.priv.blavogiez.fr",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -31,7 +31,7 @@
       "title": "Service status",
       "tooltip": "",
       "type": "link",
-      "url": "https://status.blavogiez.fr"
+      "url": "https://status.priv.blavogiez.fr"
     }
   ],
   "panels": [

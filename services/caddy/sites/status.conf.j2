@@ -1,4 +1,4 @@
-https://status.{{ domain }} {
+https://status.priv.{{ domain }} {
     import security_headers
     reverse_proxy 192.168.10.14:8080 {
         header_up Host {host}
@@ -7,7 +7,7 @@ https://status.{{ domain }} {
     }
 }
 
-https://gatus.{{ domain }} {
+https://gatus.priv.{{ domain }} {
     import security_headers
     reverse_proxy 192.168.10.14:8080 {
         header_up Host {host}
