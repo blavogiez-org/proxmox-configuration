@@ -77,6 +77,8 @@ metadata:
   namespace: blavogiez-openlatex
   annotations:
     seccomp.security.alpha.kubernetes.io/pod: runtime/default
+    argocd.argoproj.io/filter: |
+      .status == null
 spec:
   schedule: "* * * * *"
   timeZone: "Europe/Paris"
