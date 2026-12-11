@@ -170,6 +170,18 @@ resource "proxmox_virtual_environment_firewall_rules" "pve1" {
     enabled = true
   }
 
+  rule {
+    type    = "in"
+    action  = "ACCEPT"
+    source  = "192.168.10.14/32"
+    dest    = "192.168.10.1/32"
+    dport   = "9222"
+    proto   = "tcp"
+    log     = "info"
+    comment = "V grafana (monitoring) vers ebpfpromcollector"
+    enabled = true
+  }
+
 
   depends_on = [
     proxmox_virtual_environment_cluster_firewall.cluster,
