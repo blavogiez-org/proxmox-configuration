@@ -74,3 +74,12 @@ spec:
           selfHeal: true 
         syncOptions:
           - CreateNamespace=true
+      ignoreDifferences:
+        - group: batch
+          kind: CronJob
+          name: k6-traffic-sim
+          jsonPointers:
+            - /status
+            - /metadata/annotations
+            - /spec/suspend
+            - /spec/jobTemplate/metadata
