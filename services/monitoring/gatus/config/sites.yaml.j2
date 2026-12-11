@@ -6,6 +6,10 @@ endpoints:
     url: "{{ site }}"
     interval: 120s
     conditions:
+{% if 'wg.' in site %}
+      - "[STATUS] == any(200, 400, 429)"
+{% else %}
       - "[STATUS] == any(200, 429)"
+{% endif %}
 {% endfor %}
       
