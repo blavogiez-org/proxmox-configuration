@@ -1,0 +1,22 @@
+services:
+  pbs:
+    hostname: pbs
+    container_name: pbs
+    image: dockurr/proxmox-backup:4.2.15
+    restart: unless-stopped
+    stop_grace_period: 2m
+    environment:
+      TZ: ${TIMEZONE}
+      PASSWORD: ${PBS_ROOT_PASSWORD}
+      POSTFIX: "N"
+    ports:
+      - "8007:8007"
+    tmpfs:
+      - /run
+    volumes:
+      - pbs_config:/etc/proxmox-backup
+      - pbs_data:/var/lib/proxmox-backup
+
+volumes:
+  pbs_config:
+  pbs_data:

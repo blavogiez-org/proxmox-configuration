@@ -1,0 +1,15 @@
+https://pbs.priv.{{ domain }} {
+
+    @vpn_only remote_ip 10.8.0.0/24
+    handle @vpn_only {
+        reverse_proxy https://192.168.10.15:8007 {
+            transport http {
+                tls_insecure_skip_verify
+            }
+        }
+    }
+
+    handle {
+        respond "Accès privé uniquement en local. Votre ip {remote_host} a été refusée" 403
+    }
+}

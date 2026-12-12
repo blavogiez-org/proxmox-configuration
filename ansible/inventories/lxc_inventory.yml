@@ -11,6 +11,8 @@ all:
       ansible_host: 192.168.10.13
     monitoring:
       ansible_host: 192.168.10.14
+    remote-pbs-s3:
+      ansible_host: 192.168.10.15
     zot:
       ansible_host: 192.168.10.19
     cloudflared:

@@ -16,6 +16,25 @@ module "zot" {
   bridge = "prvvnet1"
 }
 
+module "remote-pbs-s3" {
+  source = "../../../modules/lxc"
+
+  name                = "remote-pbs-s3"
+  node_name           = var.node_name
+  lxc_id              = 115
+  lxc_ip              = "192.168.10.15"
+  network_gateway     = "192.168.10.1"
+  ssh_public_key_path = var.ssh_public_key_path
+  target_datastore_id = var.storage
+
+  cpu       = 2
+  memory    = 4096
+  disk_size = 50
+
+  bridge   = "prvvnet1"
+  firewall = true
+}
+
 module "ck-x" {
   source = "../../../modules/vm"
   name                = "ck-x"
