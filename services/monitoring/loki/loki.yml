@@ -2,6 +2,8 @@ auth_enabled: false
 
 server:
   http_listen_port: 3100
+  http_server_read_timeout: 60s
+  http_server_write_timeout: 60s
 
 common:
   instance_addr: 127.0.0.1
@@ -30,5 +32,16 @@ compactor:
   retention_enabled: true
   delete_request_store: filesystem
 
+query_range:
+  cache_results: true
+  results_cache:
+    cache:
+      embedded_cache:
+        enabled: true
+        max_size_mb: 256
+        ttl: 24h
+
 limits_config:
   retention_period: 336h
+  split_queries_by_interval: 1h
+  max_query_parallelism: 16

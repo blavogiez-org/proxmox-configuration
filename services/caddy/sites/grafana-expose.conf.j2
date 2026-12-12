@@ -1,31 +1,25 @@
-https://metrics.priv.{{ domain }} {
+https://metrics.{{ domain }} { # pas monitoré par gatus
+    import security_headers
 
-    header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "DENY"
-    }
-
-    # que les dashboards partagés (jamais le login ni l'api admin), en vpn le temps de tester. Et surtout des métriques "anonymes" qui n'exposent rien (aucune log, mais un nombre de logs ça va)
-    @vpn_public {
-        remote_ip 10.8.0.0/24
-        path /public-dashboards/* /api/public/* /public/*
-    }
-    handle @vpn_public {
+    # rate limit sur les requêtes API (qui tapent Loki/Prometheus) pour eviter que ca pete en cas de spam car les requetes loki sont lourdes
+    @grafana_api path /api/public/*
+    handle @grafana_api {
+        import site_rate_limit metrics_api 60
         reverse_proxy 192.168.10.14:3000
     }
 
-    # lien court vers le dashboard partagé (token fixe dans settings.yml)
-    @vpn_root {
-        remote_ip 10.8.0.0/24
-        path /
+    # que les dashboards partagés et assets (jamais le login ni l'api admin)
+    @grafana_public path /public-dashboards/* /public/*
+    handle @grafana_public {
+        reverse_proxy 192.168.10.14:3000
     }
-    handle @vpn_root {
+
+    # lien court vers le dashboard partagé (token fixe dans settings.yml. Le token est une feature de Grafana pour les public dashboards, ce n'est pas sensible)
+    handle / {
         redir * /public-dashboards/{{ grafana_public_token }}
     }
 
-    # Bloqué pour tout le reste
     handle {
-        respond "Accès privé uniquement en local. Votre ip {remote_host} a été refusée" 403
+        respond "Denied access as metrics.blavogiez.fr only serves the public dashboards. The real Grafana stack is behind the VPN. See https://github.com/blavogiez-org/proxmox-configuration/blob/perso/services/caddy/sites/grafana-expose.conf.j2" 403
     }
 }

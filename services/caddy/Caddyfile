@@ -20,6 +20,10 @@
 
 {
     acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+    servers {
+        trusted_proxies static 172.16.10.12/32
+        client_ip_headers CF-Connecting-IP
+    }
 }
 
 import /etc/caddy/sites/*.conf

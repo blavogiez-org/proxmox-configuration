@@ -85,8 +85,8 @@ module "monitoring" {
   ssh_public_key_path = var.ssh_public_key_path
   target_datastore_id = var.storage
 
-  cpu       = 2
-  memory    = 2048
+  cpu       = 6
+  memory    = 4096
   disk_size = 35
 
   bridge = "prvvnet1"
