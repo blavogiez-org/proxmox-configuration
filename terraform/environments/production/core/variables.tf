@@ -48,3 +48,15 @@ variable "storage" {
   description = "disque utilisé par la VM/LXC. Utiliser de préférence du ZFS raid1 avec redondance, et chiffré si possible"
   type        = string
 }
+
+variable "pbs_token_secret" {
+  description = "secret du token API PBS (côté serveur PBS uniquement, aucun accès PVE)"
+  type        = string
+  sensitive   = true
+}
+
+variable "pbs_encryption_key" {
+  description = "clé de chiffrement client des backups PBS (JSON)"
+  type        = string
+  sensitive   = true
+}

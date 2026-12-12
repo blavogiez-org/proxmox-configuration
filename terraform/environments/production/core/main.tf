@@ -2,7 +2,7 @@
 
 module "minimal-backup" {
   source  = "../../../modules/backup"
-  storage = var.backup_storage
+  storage = proxmox_storage_pbs.remote-pbs-s3.id
 }
 
 # déploiement runner dispo en playbook

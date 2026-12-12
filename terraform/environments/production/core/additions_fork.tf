@@ -35,6 +35,20 @@ module "remote-pbs-s3" {
   firewall = true
 }
 
+# stockage pbs distant sur s3 ovh gra (spend mensuel ovh limite a 5 eur/mois)
+resource "proxmox_storage_pbs" "remote-pbs-s3" {
+  id             = var.backup_storage
+  server         = "192.168.10.15"
+  datastore      = "ovh-s3"
+  username       = "pbs-client-pve1@pbs!ovh-s3-backup"
+  password       = var.pbs_token_secret
+  fingerprint    = "8c:99:93:82:cf:b7:5b:dc:12:90:97:f6:19:4d:c9:77:3a:ef:10:02:64:1b:5d:b5:06:13:c8:e7:23:10:c7:74"
+  encryption_key = var.pbs_encryption_key
+  content        = ["backup"]
+
+  depends_on = [module.remote-pbs-s3]
+}
+
 module "ck-x" {
   source = "../../../modules/vm"
   name                = "ck-x"
