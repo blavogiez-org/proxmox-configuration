@@ -1,0 +1,4 @@
+datastore: ovh-s3
+	backend type=s3,client=ovh-gra,bucket={{ vault.pbs.ovh_s3_bucket }}
+	gc-schedule Sun 04:00
+	path /var/lib/proxmox-backup/ovh-s3-cache

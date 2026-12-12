@@ -1,3 +1,4 @@
+# backend s3 ovh gra limite a 5 eur/mois de spend mensuel
 services:
   pbs:
     hostname: pbs
@@ -16,6 +17,13 @@ services:
     volumes:
       - pbs_config:/etc/proxmox-backup
       - pbs_data:/var/lib/proxmox-backup
+      - ./config/s3.cfg:/etc/proxmox-backup/s3.cfg:ro
+      - ./config/datastore.cfg:/etc/proxmox-backup/datastore.cfg:ro
+      - ./config/user.cfg:/etc/proxmox-backup/user.cfg:ro
+      - ./config/acl.cfg:/etc/proxmox-backup/acl.cfg:ro
+      - ./config/token.shadow:/etc/proxmox-backup/token.shadow:ro
+      - ./config/proxy.pem:/etc/proxmox-backup/proxy.pem:ro
+      - ./config/proxy.key:/etc/proxmox-backup/proxy.key:ro
 
 volumes:
   pbs_config:
