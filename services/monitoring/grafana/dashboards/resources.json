@@ -613,7 +613,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "(sum(rate({job=~\".+\"} !~ \" (WRN|INF) \" !~ \"^[WI][0-9]{4} \" != \"entry too far behind\" != \"timestamp too old\" != \"the object has been modified\" != \"context canceled\" != \"http2: stream closed\" | detected_level=~\"error|fatal|critical\" [5m])) or vector(0)) / sum(rate({job=~\".+\"}[5m])) * 100",
+          "expr": "(sum(rate({job=~\".+\"} !~ \" (WRN|INF) \" !~ \"^[WI][0-9]{4} \" != \"entry too far behind\" != \"timestamp too old\" != \"the object has been modified\" != \"context canceled\" != \"http2: stream closed\" != \"syslogin_perform_logout\" | detected_level=~\"error|fatal|critical\" [5m])) or vector(0)) / sum(rate({job=~\".+\"}[5m])) * 100",
           "legendFormat": "Error log rate",
           "refId": "A"
         }
@@ -743,7 +743,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "topk(10, sum by (source) (count_over_time({job=~\".+\"} !~ \" (WRN|INF) \" !~ \"^[WI][0-9]{4} \" != \"entry too far behind\" != \"timestamp too old\" != \"the object has been modified\" != \"context canceled\" != \"http2: stream closed\" | detected_level=~\"error|fatal|critical\" | label_format src=\"{{ .namespace }}{{ .host }}\" | label_format source=\"hidden in public (#{{ substr 0 1 .src }}{{ len .src }})\" [5m])))",
+          "expr": "topk(10, sum by (source) (count_over_time({job=~\".+\"} !~ \" (WRN|INF) \" !~ \"^[WI][0-9]{4} \" != \"entry too far behind\" != \"timestamp too old\" != \"the object has been modified\" != \"context canceled\" != \"http2: stream closed\" != \"syslogin_perform_logout\" | detected_level=~\"error|fatal|critical\" | label_format src=\"{{ .namespace }}{{ .host }}\" | label_format source=\"hidden in public (#{{ substr 0 1 .src }}{{ len .src }})\" [5m])))",
           "legendFormat": "{{source}}",
           "refId": "A"
         }
@@ -940,7 +940,7 @@
     },
     {
       "id": 15,
-      "title": "Proxmox ingress packet rate (eBPF)",
+      "title": "Proxmox ingress packet rate (eBPF) (custom collector currently in development, PoC for now)",
       "description": "Ingress packets per second per interface measured by TC eBPF on Proxmox (5m average) - [github.com/blavogiez/ebpf-proxmox-subnet-metrics](https://github.com/blavogiez/ebpf-proxmox-subnet-metrics).",
       "type": "timeseries",
       "gridPos": {
