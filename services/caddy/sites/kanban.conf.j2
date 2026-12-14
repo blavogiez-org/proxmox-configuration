@@ -1,0 +1,23 @@
+https://kanban.priv.{{ domain }} {
+    @vpn_only remote_ip 10.8.0.0/24
+    handle @vpn_only {
+        reverse_proxy 172.16.10.11:80
+    }
+
+    handle {
+        respond "Accès privé uniquement en local. Votre ip {remote_host} a été refusée" 403
+    }
+}
+
+https://kanban.{{ domain }} {
+    import security_headers
+
+    @kanban_public path /public/* /assets/*
+    handle @kanban_public {
+        reverse_proxy 172.16.10.11:80
+    }
+
+    handle {
+        respond "kanban.blavogiez.fr only serves the public boards. The real version is behind VPN: kanban.priv.blavogiez.fr" 403
+    }
+}

@@ -8,6 +8,8 @@ endpoints:
     conditions:
 {% if 'wg.' in site %}
       - "[STATUS] == any(200, 400, 429)"
+{% elif 'kanban.' in site %}
+      - "[STATUS] == any(200, 403, 429)"
 {% else %}
       - "[STATUS] == any(200, 429)"
 {% endif %}
