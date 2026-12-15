@@ -8,5 +8,9 @@ https://bouncer.priv.{{ domain }} {
 
 https://bouncer.{{ domain }} {
     import security_headers
-    respond "IP de la requête : {header.CF-Connecting-IP}" 200
+    import umami_script
+
+    handle {
+        respond "IP de la requête : {header.CF-Connecting-IP}" 200
+    }
 }

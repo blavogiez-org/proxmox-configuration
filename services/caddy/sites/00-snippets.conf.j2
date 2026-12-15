@@ -1,0 +1,9 @@
+(umami_script) {
+    @umami_js path /umami.js
+    handle @umami_js {
+        rewrite * /script.js
+        reverse_proxy 172.16.10.63:80 {
+            header_up Host umami-web-analytics.priv.{{ domain }}
+        }
+    }
+}

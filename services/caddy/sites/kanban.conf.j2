@@ -11,6 +11,7 @@ https://kanban.priv.{{ domain }} {
 
 https://kanban.{{ domain }} {
     import security_headers
+    import umami_script
 
     @kanban_public path /public/* /assets/*
     handle @kanban_public {
@@ -18,6 +19,6 @@ https://kanban.{{ domain }} {
     }
 
     handle {
-        respond "kanban.blavogiez.fr only serves the public boards. The real version is behind VPN: kanban.priv.blavogiez.fr" 403
+        respond "kanban.blavogiez.fr only serves the public boards. The real version is behind VPN: kanban.priv.blavogiez.fr. See https://github.com/blavogiez-org/proxmox-configuration for the details." 403
     }
 }

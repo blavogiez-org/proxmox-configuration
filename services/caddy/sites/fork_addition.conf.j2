@@ -1,6 +1,10 @@
 https://blavogiez.fr {
     import security_headers
-    reverse_proxy https://blavogiez.github.io
+    import umami_script
+
+    handle {
+        reverse_proxy https://blavogiez.github.io
+    }
 }
 
 https://vaultwarden.priv.{{ domain }} {

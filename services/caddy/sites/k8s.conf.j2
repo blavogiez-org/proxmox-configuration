@@ -1,5 +1,22 @@
-https://*.{{ domain }}, https://*.priv.{{ domain }} {
+https://*.{{ domain }} {
     import security_headers
-    reverse_proxy 172.16.10.63:80
+    import umami_script
+
+    handle {
+        reverse_proxy 172.16.10.63:80
+    }
+}
+
+https://*.priv.{{ domain }} {
+    import security_headers
+
+    @vpn_only remote_ip 10.8.0.0/24
+    handle @vpn_only {
+        reverse_proxy 172.16.10.63:80
+    }
+
+    handle {
+        respond "Accès privé uniquement en local. Votre ip {remote_host} a été refusée" 403
+    }
 }
 
