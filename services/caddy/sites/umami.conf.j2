@@ -9,8 +9,8 @@ https://umami-web-analytics.{{ domain }} { # pas monitoré par gatus
     }
 
     handle {
-        respond "Umami is a web analytics server that respects user privacy with light collections. Visit: https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience ; https://github.com/umami-software/umami. Every public endpoint of *.blavogiez.fr distributes the analytics script.
+        respond "Umami is a web analytics server that respects user privacy with light collections. Visit: https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience ; https://github.com/umami-software/umami. Every public endpoint of *.blavogiez.fr distributes and injects the analytics script via Caddy (https://github.com/blavogiez-org/proxmox-configuration/blob/perso/services/caddy/sites/00-snippets.conf.j2).
 
-The server is on the Kubernetes cluster behind VPN at umami-web-analytics.priv.blavogiez.fr. This public endpoint only serves the light js script / POST data that is sent to the private container." 403
+The server is on the Kubernetes cluster behind VPN at umami-web-analytics.priv.blavogiez.fr. This public endpoint only serves the light js script / POST data that is sent to the private container. See https://github.com/blavogiez-org/proxmox-configuration/blob/perso/services/caddy/sites/umami.conf.j2" 403
     }
 }

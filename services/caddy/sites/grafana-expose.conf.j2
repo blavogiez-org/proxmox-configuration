@@ -1,6 +1,7 @@
 https://metrics.{{ domain }} { # pas monitoré par gatus
     import security_headers
     import umami_script
+    import umami_inject
 
     # rate limit sur les requêtes API (qui tapent Loki/Prometheus) pour eviter que ca pete en cas de spam car les requetes loki sont lourdes
     @grafana_api path /api/public/*

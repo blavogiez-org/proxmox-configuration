@@ -12,6 +12,7 @@ https://kanban.priv.{{ domain }} {
 https://kanban.{{ domain }} {
     import security_headers
     import umami_script
+    import umami_inject
 
     @kanban_public path /public/* /assets/*
     handle @kanban_public {
