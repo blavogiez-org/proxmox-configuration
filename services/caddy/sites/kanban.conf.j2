@@ -14,6 +14,11 @@ https://kanban.{{ domain }} {
     import umami_script
     import umami_inject
 
+    @root path /
+    handle @root {
+        redir * /public/board/e3c21c473010411e798205558ba5e05e8260387a570101a448e46cae64f4 302
+    }
+
     @kanban_public path /public/* /assets/*
     handle @kanban_public {
         reverse_proxy 172.16.10.11:80
