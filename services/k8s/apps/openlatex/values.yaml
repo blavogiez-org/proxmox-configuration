@@ -28,5 +28,20 @@ B2_REGION: "eu-central-003"
 deployments:
   worker:
     runtimeClassName: gvisor
+  producer:
+    runtimeClassName: gvisor
+  redis:
+    runtimeClassName: gvisor
+  crudApi:
+    runtimeClassName: gvisor
+  collabWebsocket:
+    runtimeClassName: gvisor
+  frontend:
+    runtimeClassName: gvisor
   pg-bkup-s3:
     enabled: true
+    runtimeClassName: gvisor
+
+postgresql:
+  primary:
+    runtimeClassName: gvisor
