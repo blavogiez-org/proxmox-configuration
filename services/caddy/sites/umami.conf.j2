@@ -2,12 +2,6 @@ https://umami-web-analytics.{{ domain }} { # pas monitoré par gatus
     import security_headers
     import umami_script
 
-    @umami_send path /api/send
-    handle @umami_send {
-        import site_rate_limit umami_send 60
-        reverse_proxy 172.16.10.63:80
-    }
-
     handle {
         respond "Umami is a web analytics server that respects user privacy with light collections. Visit: https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience ; https://github.com/umami-software/umami. Every public endpoint of *.blavogiez.fr distributes and injects the analytics script via Caddy (https://github.com/blavogiez-org/proxmox-configuration/blob/perso/services/caddy/sites/00-snippets.conf.j2).
 

@@ -1,7 +1,15 @@
 (umami_script) {
-    @umami_js path /umami.js
+    @umami_js path /s.js
     handle @umami_js {
         rewrite * /script.js
+        reverse_proxy 172.16.10.63:80 {
+            header_up Host umami-web-analytics.priv.{{ domain }}
+        }
+    }
+
+    @umami_send path /api/send
+    handle @umami_send {
+        import site_rate_limit umami_send 60
         reverse_proxy 172.16.10.63:80 {
             header_up Host umami-web-analytics.priv.{{ domain }}
         }
@@ -14,6 +22,6 @@
         match {
             header Content-Type text/html*
         }
-        "</head>" `<script defer src="/umami.js" data-website-id="851a0623-f78b-43ef-84dc-b62064b639d0" data-host-url="https://umami-web-analytics.blavogiez.fr"></script></head>`
+        "</head>" `<script defer src="/s.js" data-website-id="851a0623-f78b-43ef-84dc-b62064b639d0"></script></head>`
     }
 }
