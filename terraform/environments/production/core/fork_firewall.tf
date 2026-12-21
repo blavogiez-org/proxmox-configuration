@@ -31,6 +31,16 @@ resource "proxmox_virtual_environment_firewall_rules" "remote-pbs-s3" {
 
   rule {
     type    = "in"
+    action  = "ACCEPT"
+    source  = "192.168.10.17/32"
+    dport   = "8007"
+    proto   = "tcp"
+    comment = "V nested-pve-backup-recovery-tests vers remote-pbs-s3 (restore)"
+    enabled = true
+  }
+
+  rule {
+    type    = "in"
     action  = "DROP"
     dport   = "8007"
     proto   = "tcp"
