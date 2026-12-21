@@ -143,7 +143,7 @@ module "k8s-worker-1" {
   cpu       = 8
   memory    = 16384
   floating  = 16384
-  disk_size = 80
+  disk_size = 150
 
   bridge = "pubvnet1"
   user_data_raw = templatefile("${path.root}/../../../../services/base-vm/kubernetes-cloud-init.yml", {
@@ -168,7 +168,7 @@ module "k8s-worker-2" {
   cpu       = 8
   memory    = 16384
   floating  = 16384
-  disk_size = 80
+  disk_size = 150
 
   bridge = "pubvnet1"
   user_data_raw = templatefile("${path.root}/../../../../services/base-vm/kubernetes-cloud-init.yml", {
@@ -193,7 +193,7 @@ module "k8s-worker-3" {
   cpu       = 8
   memory    = 16384
   floating  = 16384
-  disk_size = 80
+  disk_size = 150
 
   bridge = "pubvnet1"
   user_data_raw = templatefile("${path.root}/../../../../services/base-vm/kubernetes-cloud-init.yml", {
