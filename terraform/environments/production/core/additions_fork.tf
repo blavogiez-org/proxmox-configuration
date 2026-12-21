@@ -226,3 +226,28 @@ module "k8s-control-plane-3" {
     ssh_public_key   = trimspace(file(pathexpand(var.ssh_public_key_path)))
   })
 }
+
+module "nested-pve-backup-recovery-tests" {
+  tags                = ["nested", "pve", "dr", "recovery"]
+  source              = "../../../modules/vm"
+  name                = "nested-pve-backup-recovery-tests"
+  username            = "admin"
+  node_name           = var.node_name
+  vm_id               = 117
+  vm_template_id      = 9000
+  vm_ip               = "192.168.10.17"
+  network_gateway     = "192.168.10.1"
+  ssh_public_key_path = var.ssh_public_key_path
+  target_datastore_id = var.storage
+
+  cpu       = 16
+  memory    = 81920
+  floating  = 81920
+  disk_size = 500
+
+  bridge = "prvvnet1"
+  user_data_raw = templatefile("${path.root}/../../../../services/base-vm/cloud-init.yml", {
+    hostname       = "nested-pve-backup-recovery-tests"
+    ssh_public_key = trimspace(file(pathexpand(var.ssh_public_key_path)))
+  })
+}
