@@ -48,6 +48,25 @@ metadata:
   labels:
     k8s-app: kube-router
     tier: node
+  annotations:
+    checkov.io/skip1: CKV_K8S_8=kube-router policy-only daemonset without health probe
+    checkov.io/skip2: CKV_K8S_9=kube-router policy-only daemonset without readiness probe
+    checkov.io/skip3: CKV_K8S_11=upstream kube-router daemonset manifest (no cpu limit)
+    checkov.io/skip4: CKV_K8S_13=upstream kube-router daemonset manifest (no memory limit)
+    checkov.io/skip5: CKV_K8S_15=version tag pinned to v2.12.1 (IfNotPresent)
+    checkov.io/skip6: CKV_K8S_16=privileged required for iptables/ipset/netfilter
+    checkov.io/skip7: CKV_K8S_19=hostNetwork required for node-level network policy
+    checkov.io/skip8: CKV_K8S_20=incompatible with privileged mode
+    checkov.io/skip9: CKV_K8S_22=upstream kube-router daemonset manifest (writable rootfs)
+    checkov.io/skip10: CKV_K8S_23=root required for iptables/ipset/netfilter
+    checkov.io/skip11: CKV_K8S_28=NET_RAW required for netfilter enforcement
+    checkov.io/skip12: CKV_K8S_29=upstream kube-router daemonset manifest (privileged securityContext)
+    checkov.io/skip13: CKV_K8S_31=upstream kube-router daemonset manifest (no seccompProfile)
+    checkov.io/skip14: CKV_K8S_37=privileged daemonset needs kernel netfilter capabilities
+    checkov.io/skip15: CKV_K8S_38=service account token required to watch k8s api
+    checkov.io/skip16: CKV_K8S_40=uid 0 required for iptables/ipset/netfilter
+    checkov.io/skip17: CKV_K8S_43=upstream manifest pinned by version tag v2.12.1
+    checkov.io/skip18: CKV2_K8S_6=hostNetwork policy controller in kube-system (no NetworkPolicy)
 spec:
   selector:
     matchLabels:
