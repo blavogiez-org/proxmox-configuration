@@ -54,6 +54,50 @@ resource "proxmox_virtual_environment_firewall_rules" "remote-pbs-s3" {
   ]
 }
 
+resource "proxmox_virtual_environment_firewall_options" "win11_gta6" {
+  node_name = var.node_name
+  vm_id     = 120
+
+  enabled       = true
+  input_policy  = "DROP"
+  output_policy = "DROP"
+  dhcp          = false
+  ndp           = false
+  radv          = false
+  macfilter     = true
+
+  depends_on = [
+    proxmox_virtual_environment_cluster_firewall.cluster,
+    proxmox_node_firewall.pve1,
+  ]
+}
+
+resource "proxmox_virtual_environment_firewall_rules" "win11_gta6" {
+  node_name = var.node_name
+  vm_id     = 120
+
+  rule {
+    type    = "in"
+    action  = "DROP"
+    log     = "info"
+    comment = "X tout entrant vers win11-gta6"
+    enabled = true
+  }
+
+  rule {
+    type    = "out"
+    action  = "DROP"
+    log     = "info"
+    comment = "X tout sortant depuis win11-gta6"
+    enabled = true
+  }
+
+  depends_on = [
+    proxmox_virtual_environment_cluster_firewall.cluster,
+    proxmox_node_firewall.pve1,
+  ]
+}
+
 # exemple : 
 # locals {
 #   fork_caddy_backends = {
