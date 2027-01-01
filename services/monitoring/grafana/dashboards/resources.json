@@ -940,8 +940,8 @@
     },
     {
       "id": 15,
-      "title": "Proxmox ingress packet rate (eBPF) (custom collector currently in development, PoC for now)",
-      "description": "Ingress packets per second per interface measured by TC eBPF on Proxmox (5m average) - [github.com/blavogiez/ebpf-proxmox-subnet-metrics](https://github.com/blavogiez/ebpf-proxmox-subnet-metrics).",
+      "title": "Proxmox throughput by subnet flow (eBPF custom collector)",
+      "description": "Ingress bits per second per src/dst subnet pair measured by TC eBPF LPM on Proxmox (5m average) - [github.com/blavogiez/ebpf-proxmox-subnet-metrics](https://github.com/blavogiez/ebpf-proxmox-subnet-metrics).",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
@@ -960,8 +960,8 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (interface) (rate(proxmox_ebpf_packets_total[5m]))",
-          "legendFormat": "{{interface}}",
+          "expr": "rate(proxmox_ebpf_flow_bytes_total{src_subnet!~\".*/.*\",dst_subnet!~\".*/.*\"}[5m]) * 8",
+          "legendFormat": "{{src_subnet}} -> {{dst_subnet}}",
           "refId": "A"
         }
       ],
@@ -981,7 +981,7 @@
           },
           "decimals": 1,
           "min": 0,
-          "unit": "pps"
+          "unit": "bps"
         },
         "overrides": []
       },

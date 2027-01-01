@@ -1,0 +1,147 @@
+{
+  "uid": "ebpf-live",
+  "title": "Proxmox eBPF ingress collector (live)",
+  "tags": [
+    "ebpf",
+    "proxmox",
+    "public"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Proxmox throughput by subnet flow (eBPF custom collector)",
+      "description": "Ingress bits per second per src/dst subnet pair measured by TC eBPF LPM on Proxmox (5m average) - [github.com/blavogiez/ebpf-proxmox-subnet-metrics](https://github.com/blavogiez/ebpf-proxmox-subnet-metrics).",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "rate(proxmox_ebpf_flow_bytes_total{src_subnet!~\".*/.*\",dst_subnet!~\".*/.*\"}[5m]) * 8",
+          "legendFormat": "{{src_subnet}} -> {{dst_subnet}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "decimals": 1,
+          "min": 0,
+          "unit": "bps"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Proxmox packet rate by subnet flow (eBPF)",
+      "description": "Ingress packets per second per src/dst subnet pair measured by TC eBPF LPM on Proxmox (5m average) - [github.com/blavogiez/ebpf-proxmox-subnet-metrics](https://github.com/blavogiez/ebpf-proxmox-subnet-metrics).",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "rate(proxmox_ebpf_flow_packets_total{src_subnet!~\".*/.*\",dst_subnet!~\".*/.*\"}[5m])",
+          "legendFormat": "{{src_subnet}} -> {{dst_subnet}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "decimals": 1,
+          "min": 0,
+          "unit": "pps"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}
